@@ -21,7 +21,7 @@ jsPDF 2.5.1
 Backend
 
 PHP 8+
-MySQL / MariaDB
+MySQL 
 PDO para conexión a base de datos
 
 API Externa
