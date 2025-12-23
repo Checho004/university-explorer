@@ -38,7 +38,7 @@ $pdfFile = $_FILES['pdf'];
 $allowedMimeTypes = ['application/pdf', 'application/x-pdf'];
 $finfo = finfo_open(FILEINFO_MIME_TYPE);
 $mimeType = finfo_file($finfo, $pdfFile['tmp_name']);
-finfo_close($finfo);
+
 
 if (!in_array($mimeType, $allowedMimeTypes)) {
     http_response_code(400);
