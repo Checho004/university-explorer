@@ -1,0 +1,27 @@
+# Archivos PDF generados
+pdfs/*.pdf
+!pdfs/.htaccess
+
+# Archivos temporales de prueba
+create_user.php
+check_permissions.php
+check-downloads.php
+test-historial.php
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+error_log
+
+# Archivos temporales de PHP
+*.tmp

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Historial de Descargas</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(#788dff 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .header {
+        background: white;
+        padding: 20px 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .header h1 {
+        color: #333;
+        font-size: 24px;
+      }
+
+      .nav-buttons {
+        display: flex;
+        gap: 10px;
+      }
+
+      .btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        text-decoration: none;
+        transition: background-color 0.3s;
+      }
+
+      .btn-primary {
+        background-color: #111dc5;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background-color: #5568d3;
+      }
+
+      .btn-danger {
+        background-color: #dc3545;
+        color: white;
+      }
+
+      .btn-danger:hover {
+        background-color: #c82333;
+      }
+
+      .content {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      .content h2 {
+        color: #333;
+        margin-bottom: 20px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+
+      th,
+      td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #e0e0e0;
+      }
+
+      th {
+        background-color: #f8f9fa;
+        color: #333;
+        font-weight: 600;
+      }
+
+      tr:hover {
+        background-color: #f8f9fa;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        color: #666;
+      }
+
+      .no-data {
+        text-align: center;
+        padding: 40px;
+        color: #999;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .badge-success {
+        background-color: #d4edda;
+        color: #155724;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Historial de Descargas</h1>
+        <div class="nav-buttons">
+          <a href="index.html" class="btn btn-primary">Inicio</a>
+          <button class="btn btn-danger" id="btnLogout">Cerrar Sesión</button>
+        </div>
+      </div>
+
+      <div class="content">
+        <h2>Tus descargas de PDF</h2>
+        <div id="historialContainer">
+          <div class="loading">Cargando historial...</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Verificar autenticación
+      checkAuth();
+
+      async function checkAuth() {
+        try {
+          const response = await fetch("api/check-session.php");
+          if (!response.ok) {
+            window.location.href = "login.html";
+            return;
+          }
+
+          // Cargar historial
+          loadHistorial();
+        } catch (error) {
+          window.location.href = "login.html";
+        }
+      }
+
+      // Cargar historial
+      async function loadHistorial() {
+        try {
+          const response = await fetch("api/get-historial.php");
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error);
+          }
+
+          displayHistorial(data.descargas);
+        } catch (error) {
+          document.getElementById("historialContainer").innerHTML =
+            '<div class="no-data">❌ Error al cargar el historial</div>';
+        }
+      }
+
+      // Mostrar historial
+      function displayHistorial(descargas) {
+        const container = document.getElementById("historialContainer");
+
+        if (descargas.length === 0) {
+          container.innerHTML =
+            '<div class="no-data">No tienes descargas registradas todavía.</div>';
+          return;
+        }
+
+        let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>País</th>
+                            <th>Fecha y Hora</th>
+                            <th>Archivo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+        descargas.forEach((descarga, index) => {
+          const fecha = new Date(descarga.fecha);
+          const fechaFormateada =
+            fecha.toLocaleDateString("es-ES") +
+            " " +
+            fecha.toLocaleTimeString("es-ES");
+
+          html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${descarga.pais}</strong></td>
+                        <td>${fechaFormateada}</td>
+                        <td><code>${descarga.ruta_archivo
+                          .split("/")
+                          .pop()}</code></td>
+                        <td><span class="badge badge-success">✓ Guardado</span></td>
+                    </tr>
+                `;
+        });
+
+        html += `
+                    </tbody>
+                </table>
+            `;
+
+        container.innerHTML = html;
+      }
+
+      // Cerrar sesión
+      document
+        .getElementById("btnLogout")
+        .addEventListener("click", async () => {
+          await fetch("api/logout.php", { method: "POST" });
+          window.location.href = "login.html";
+        });
+    </script>
+  </body>
+</html>
